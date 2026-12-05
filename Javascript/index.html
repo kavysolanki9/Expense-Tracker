@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Annie+Use+Your+Telescope&family=Arimo:ital,wght@0,400..700;1,400..700&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Roboto+Condensed:ital,wght@0,100..900;1,100..900&family=Roboto+Slab:wght@100..900&display=swap"
+        rel="stylesheet">
+</head>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    *,
+    *::before,
+    *::after {
+        box-sizing: inherit;
+    }
+
+    body {
+        background: rgb(200, 85, 0, 0.5);
+        color: #121212;
+        font-family: "Annie Use Your Telescope", cursive;
+        font-weight: 400;
+    }
+
+    h1 {
+        font-size: 50px;
+        text-align: center;
+        text-shadow: 2px 10px 6px rgba(0, 0, 0, 0.9);
+        margin-bottom: 50px;
+    }
+
+    .section-container {
+        width: 85%;
+        margin: 30px auto;
+        padding: 20px;
+        border-radius: 50px;
+        min-height: 650px;
+        background: floralwhite;
+    }
+
+    .add-btn {
+        margin-left: 65px;
+        font-family: inherit;
+        padding: 8px 16px 8px 16px;
+        background: #d49b6a;
+        cursor: pointer;
+        color: floralwhite;
+        font-weight: bolder;
+        font-size: x-large;
+        border-radius: 30px;
+    }
+
+    .expenses {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 80px;
+        padding: 20px 30px;
+        width: 90%;
+        margin: 30px auto;
+    }
+
+    .expenses-left,
+    .expenses-right {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        flex: 1;
+        gap: 10px;
+    }
+
+    .expenses-left label,
+    .expenses-right label {
+        font-size: 25px;
+        font-weight: 800;
+        color: #333;
+        margin-top: 6px;
+    }
+
+    .expenses input,
+    .expenses textarea {
+        width: 85%;
+        padding: 12px 18px;
+        border: 1px solid #ccc;
+        border-radius: 25px;
+        font-size: 16px;
+        background-color: #fff;
+        outline: none;
+        box-sizing: inherit;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .expenses select {
+        width: 81%;
+        padding: 12px 18px;
+        border: 1px solid #ccc;
+        border-radius: 25px;
+        font-size: 16px;
+        background-color: #fff;
+        outline: none;
+        font-weight: 800;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .expenses input:focus,
+    .expenses select:focus,
+    .expenses textarea:focus {
+        border-color: #d49b6a;
+        box-shadow: 0 0 0 3px rgba(212, 155, 106, 0.2);
+    }
+
+    .expenses select {
+        cursor: pointer;
+        background-size: 16px;
+        padding-right: 45px;
+    }
+
+    .expenses textarea {
+        min-height: 115px;
+        border-radius: 20px;
+        resize: both;
+        font-size: x-large;
+        font-weight: 900;
+        font-family: inherit;
+    }
+
+    h2 {
+        margin: 20px 0px;
+        font-size: 30px;
+    }
+
+    .section {
+        display: flex;
+        gap: 20px;
+        width: 90%;
+        flex-direction: column;
+        margin: 30px auto;
+    }
+
+    .date-range-filter-control {
+        display: flex;
+        gap: 50px;
+        align-items: center;
+    }
+
+    .date-range-filter-control label {
+        font-size: 25px;
+        font-weight: 800;
+    }
+
+    .date-range-filter-control input {
+        font-size: 15px;
+        border: 1px solid #ccc;
+        border-radius: 25px;
+        font-size: 16px;
+        padding: 12px 18px;
+        background-color: #fff;
+        outline: none;
+        cursor: pointer;
+    }
+
+    #category {
+        box-sizing: inherit;
+    }
+
+    .date-range-filter-control input:focus {
+        border-color: #d49b6a;
+        box-shadow: 0 0 0 3px rgba(212, 155, 106, 0.2);
+    }
+
+    .Expenses-By-Category {
+        display: flex;
+        gap: 20px;
+        flex-direction: column;
+    }
+
+    .Expenses-By-Category li {
+        display: flex;
+        padding-bottom: 10px;
+        font-size: xx-large;
+        font-weight: 800;
+        border-bottom: 1px solid rgb(64, 64, 64);
+        justify-content: space-between;
+    }
+
+    .Expenses-By-percentage {
+        display: flex;
+        gap: 20px;
+        flex-direction: column;
+    }
+
+    .Expenses-By-percentage li {
+        display: flex;
+        padding-bottom: 10px;
+        font-size: xx-large;
+        font-weight: 800;
+        border-bottom: 1px solid rgb(64, 64, 64);
+        justify-content: space-between;
+    }
+
+    .monthly-summary {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+    }
+
+    .month-card {
+        background: #d49b6a;
+        padding: 20px;
+        border-radius: 10px;
+        color: #fff;
+        text-align: center;
+    }
+
+    .month-card h3 {
+        font-size: 30px;
+        margin-bottom: 10px;
+    }
+
+    .month-card p {
+        font-size: 30px;
+        font-weight: bold;
+        color: #121212;
+    }
+
+    .table-container {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 600px;
+    }
+
+    th,
+    td {
+        padding: 15px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+    }
+
+    th {
+        background: #d49b6a;
+        color: #fff;
+        font-size: x-large;
+    }
+
+    .empty-message {
+        text-align: center;
+        padding: 25px;
+        font-weight: 900;
+        font-size: xx-large;
+        color: #777;
+    }
+
+    .delete-btn {
+        border-radius: 30px;
+        background: red;
+        color: #ddd;
+        cursor: pointer;
+        padding: 10px 15px 10px 15px;
+    }
+
+    .delete-btn:focus {
+        background-color: #d49b6a;
+        color: #fff;
+    }
+
+    #amountError {
+        display: block;
+        font-size: 16px;
+        margin-top: 5px;
+    }
+
+    .edit-btn {
+        border-radius: 30px;
+        background: ghostwhite;
+        color: #121212;
+        cursor: pointer;
+        padding: 10px 15px 10px 15px;
+    }
+
+    @media (max-width: 768px) {
+
+        .section-container {
+            width: 95%;
+            padding: 15px;
+            border-radius: 20px;
+        }
+
+        h1 {
+            font-size: 32px;
+        }
+
+        .expenses {
+            flex-direction: column;
+            gap: 20px;
+            width: 100%;
+        }
+
+        .expenses-left,
+        .expenses-right {
+            width: 100%;
+        }
+
+        .expenses input,
+        .expenses select,
+        .expenses textarea {
+            width: 100%;
+        }
+
+        .add-btn {
+            margin-left: 15px;
+        }
+
+        .date-range-filter-control {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .monthly-summary {
+            grid-template-columns: 1fr;
+        }
+
+        .Expenses-By-Category li,
+        .Expenses-By-percentage li {
+            font-size: 20px;
+        }
+
+    }
+</style>
+
+<body>
+    <main>
+        <section>
+            <div class="section-container">
+                <h1>Expense Tracker Dashboard</h1>
+                <div class="expenses">
+                    <div class="expenses-left">
+                        <label for="amount">Amount</label>
+                        <input type="number" id="amount">
+                        <small id="amountError" style="color: red;"></small>
+
+                        <label for="category">Category</label>
+                        <select name="" id="category">
+                            <option value="">Category</option>
+                            <option value="Food">Food</option>
+                            <option value="Travelling">Travelling</option>
+                            <option value="Shopping">Shopping</option>
+                            <option value="Bills">Bills</option>
+                            <option value="Entertainment">Entertainment</option>
+                            <option value="Others">Others...</option>
+                        </select>
+                    </div>
+
+                    <div class="expenses-right">
+                        <label for="date">Date</label>
+                        <input type="date" id="date" type="date">
+
+                        <label for="description">Description</label>
+                        <textarea name="" id="description"></textarea>
+                    </div>
+                </div>
+
+                <button class="add-btn" type="button">
+                    Add Expense
+                </button>
+
+                <div class="section">
+
+                    <h2>Filter Expenses By Date</h2>
+
+                    <div class="date-range-filter-control">
+
+                        <label for="start-date">Start Date : -</label>
+                        <input type="date" id="start-date">
+                        <label for="end-date">End Date : -</label>
+                        <input type="date" id="end-date">
+
+                        <p id="date-range-filter-control">₹0.00</p>
+                    </div>
+
+                </div>
+
+                <div class="section">
+
+                    <h2>Expenses By Category</h2>
+
+                    <ul class="Expenses-By-Category">
+
+                        <li>
+                            <span>Food</span>
+                            <span>₹0.00</span>
+                        </li>
+                        <li>
+                            <span>Travelling</span>
+                            <span>₹0.00</span>
+                        </li>
+                        <li>
+                            <span>Shopping</span>
+                            <span>₹0.00</span>
+                        </li>
+                        <li>
+                            <span>Bills</span>
+                            <span>₹0.00</span>
+                        </li>
+                        <li>
+                            <span>Others...</span>
+                            <span>₹0.00</span>
+                        </li>
+
+                    </ul>
+                </div>
+                <div class="section">
+
+                    <h2>Category Breakdown Percentages</h2>
+
+                    <ul class="Expenses-By-percentage">
+
+                        <li>
+                            <span>Food</span>
+                            <span>0.00%</span>
+                        </li>
+                        <li>
+                            <span>Travelling</span>
+                            <span>0.00%</span>
+                        </li>
+                        <li>
+                            <span>Shopping</span>
+                            <span>0.00%</span>
+                        </li>
+                        <li>
+                            <span>Bills</span>
+                            <span>0.00%</span>
+                        </li>
+                        <li>
+                            <span>Others...</span>
+                            <span>0.00%</span>
+                        </li>
+
+                    </ul>
+                </div>
+
+                <div class="section">
+
+                    <h2>Monthly Expense Summary</h2>
+
+                    <div class="monthly-summary">
+
+                    </div>
+
+                </div>
+
+                <div class="section">
+
+                    <h2>Spending Archive</h2>
+
+                    <div class="table-container">
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Sr. No.</th>
+                                    <th>Date</th>
+                                    <th>Amount</th>
+                                    <th>Category</th>
+                                    <th>Description</th>
+                                    <th>Edit</th>
+                                    <th>Delete</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <tr>
+                                    <td colspan="7" class="empty-message">
+                                        No expenses added yet.
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </section>
+    </main>
+</body>
+<script>
+
+    const categoryList = document.querySelector(".Expenses-By-Category");
+    const categoryPercentageList = document.querySelector(".Expenses-By-percentage");
+
+    const amountInput = document.querySelector("#amount");
+    const categoryInput = document.querySelector("#category");
+    const dateInput = document.querySelector("#date");
+    const descriptionInput = document.querySelector("#description");
+
+    const addButton = document.querySelector(".add-btn");
+
+    const startDateInput = document.querySelector("#start-date");
+    const endDateInput = document.querySelector("#end-date");
+
+    const filteredTotal = document.querySelector("#date-range-filter-control");
+
+    const monthlySummary = document.querySelector(".monthly-summary");
+
+    const expenseTable = document.querySelector("tbody");
+
+    const amountError = document.querySelector("#amountError");
+
+    let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+
+    let editval = null;
+
+    const categories = [
+        "Food",
+        "Travelling",
+        "Shopping",
+        "Bills",
+        "Entertainment",
+        "Others"
+    ];
+
+    function saveData() {
+        localStorage.setItem("expenses", JSON.stringify(expenses));
+    }
+
+    function getFilteredExpenses() {
+
+        let startDate = startDateInput.value;
+        let endDate = endDateInput.value;
+
+        return expenses.filter(function (expense) {
+
+            return (!startDate || expense.date >= startDate) &&
+                (!endDate || expense.date <= endDate);
+
+        });
+
+    }
+
+    function calculateTotal() {
+
+        let total = 0;
+
+        expenses.forEach(function (expense) {
+            total += Number(expense.amount);
+        });
+
+        return total;
+
+    }
+
+    function groupExpensesByCategory() {
+
+        let categoryTotals = {};
+
+        categories.forEach(function (category) {
+            categoryTotals[category] = 0;
+        });
+
+        let filteredExpenses = getFilteredExpenses();
+
+        filteredExpenses.forEach(function (expense) {
+
+            categoryTotals[expense.category] += Number(expense.amount);
+
+        });
+
+        return categoryTotals;
+
+    }
+
+    function calculateCategoryPercentages() {
+
+        let percentages = {};
+
+        let categoryTotals = groupExpensesByCategory();
+
+        let totalExpense = getFilteredExpenses().reduce(function (total, expense) {
+
+            return total + Number(expense.amount);
+
+        }, 0);
+
+
+        categories.forEach(function (category) {
+
+            if (totalExpense === 0) {
+
+                percentages[category] = 0;
+
+            } else {
+
+                percentages[category] =
+                    (categoryTotals[category] / totalExpense) * 100;
+
+            }
+
+        });
+
+        return percentages;
+
+    }
+
+    function filterExpensesByDate() {
+
+        let filteredExpenses = getFilteredExpenses();
+
+        let total = filteredExpenses.reduce(function (sum, expense) {
+
+            return sum + Number(expense.amount);
+
+        }, 0);
+
+        return total;
+
+    }
+
+    function calculateMonthlyTotals() {
+
+        let monthlyTotals = {};
+
+        let filteredExpenses = getFilteredExpenses();
+
+        filteredExpenses.forEach(function (expense) {
+
+            let month = expense.date.slice(0, 7);
+
+            if (monthlyTotals[month]) {
+
+                monthlyTotals[month] += Number(expense.amount);
+
+            } else {
+
+                monthlyTotals[month] = Number(expense.amount);
+
+            }
+
+        });
+
+        return monthlyTotals;
+
+    }
+
+    function displayExpenses() {
+
+        expenseTable.innerHTML = "";
+
+        if (expenses.length === 0) {
+
+            expenseTable.innerHTML = `
+            <tr>
+                <td colspan="7" class="empty-message">
+                    No expenses added yet.
+                </td>
+            </tr>
+        `;
+
+            return;
+        }
+
+        expenses.forEach(function (expense, idx) {
+
+            let row = document.createElement("tr");
+
+            let values = [
+                idx + 1,
+                expense.date,
+                "₹" + Number(expense.amount).toFixed(2),
+                expense.category,
+                expense.description
+            ];
+
+            values.forEach(function (value) {
+
+                let cell = document.createElement("td");
+
+                cell.textContent = value;
+
+                row.appendChild(cell);
+
+            });
+
+            let editCell = document.createElement("td");
+
+            let editButton = document.createElement("button");
+
+            editButton.innerText = "Edit";
+            editButton.className = "edit-btn";
+            editButton.dataset.index = idx;
+
+            editCell.appendChild(editButton);
+
+            row.appendChild(editCell);
+
+            let deleteCell = document.createElement("td");
+
+            let deleteButton = document.createElement("button");
+
+            deleteButton.innerText = "Delete";
+            deleteButton.className = "delete-btn";
+            deleteButton.dataset.index = idx;
+
+            deleteCell.appendChild(deleteButton);
+
+            row.appendChild(deleteCell);
+
+            expenseTable.appendChild(row);
+
+        });
+
+    }
+
+    function displayCategoryTotals() {
+
+        let categoryTotals = groupExpensesByCategory();
+
+        categoryList.innerHTML = "";
+
+        categories.forEach(function (category) {
+
+            let li = document.createElement("li");
+
+            li.innerHTML = `
+            <span>${category}</span>
+            <span>₹${categoryTotals[category].toFixed(2)}</span>
+        `;
+
+            categoryList.appendChild(li);
+
+        });
+
+    }
+
+    function displayCategoryPercentage() {
+
+        let percentages = calculateCategoryPercentages();
+
+        categoryPercentageList.innerHTML = "";
+
+        categories.forEach(function (category) {
+
+            let li = document.createElement("li");
+
+            li.innerHTML = `
+            <span>${category}</span>
+            <span>${percentages[category].toFixed(2)}%</span>
+        `;
+
+            categoryPercentageList.appendChild(li);
+
+        });
+
+    }
+
+    function displayMonthlyTotals() {
+
+        let totals = calculateMonthlyTotals();
+
+        monthlySummary.innerHTML = "";
+
+        let months = [
+            "January", "February", "March",
+            "April", "May", "June",
+            "July", "August", "September",
+            "October", "November", "December"
+        ];
+
+        for (let month in totals) {
+
+            let year = month.slice(0, 4);
+
+            let monthNumber = Number(month.slice(5, 7)) - 1;
+
+            let card = document.createElement("div");
+
+            card.classList.add("month-card");
+
+            card.innerHTML = `
+            <h3>${months[monthNumber]} ${year}</h3>
+            <p>₹${totals[month].toFixed(2)}</p>
+        `;
+
+            monthlySummary.appendChild(card);
+
+        }
+
+    }
+
+    function displayFilteredTotal() {
+
+        let total = filterExpensesByDate();
+
+        filteredTotal.innerText = "₹" + total.toFixed(2);
+
+    }
+
+    function updateAllSummaries() {
+
+        displayExpenses();
+
+        displayCategoryTotals();
+
+        displayCategoryPercentage();
+
+        displayMonthlyTotals();
+
+        displayFilteredTotal();
+
+    }
+
+    addButton.addEventListener("click", function () {
+
+        let amount = Number(amountInput.value);
+
+        let category = categoryInput.value;
+
+        let date = dateInput.value;
+
+        let description = descriptionInput.value;
+
+        if (amountInput.value.trim() === "" || amount <= 0 || isNaN(amount)) {
+
+            amountError.innerText = "Please enter a valid amount";
+
+            return;
+
+        } else {
+
+            amountError.innerText = "";
+
+        }
+
+        if (!category || !date) {
+
+            alert("Please fill all required fields");
+
+            return;
+
+        }
+
+        let expense = {
+
+            amount: amount,
+
+            category: category,
+
+            date: date,
+
+            description: description
+
+        };
+
+        if (editval === null) {
+
+            expenses.push(expense);
+
+        } else {
+
+            expenses[editval] = expense;
+
+            editval = null;
+
+            addButton.innerText = "Add Expense";
+
+        }
+
+        amountInput.value = "";
+
+        categoryInput.value = "";
+
+        dateInput.value = "";
+
+        descriptionInput.value = "";
+
+        saveData();
+
+        updateAllSummaries();
+
+    });
+
+    amountInput.addEventListener("input", function () {
+
+        amountError.innerText = "";
+
+    });
+
+    expenseTable.addEventListener("click", function (e) {
+
+        if (e.target.classList.contains("edit-btn")) {
+
+            let idx = Number(e.target.dataset.index);
+
+            editval = idx;
+
+            amountInput.value = expenses[idx].amount;
+
+            categoryInput.value = expenses[idx].category;
+
+            dateInput.value = expenses[idx].date;
+
+            descriptionInput.value = expenses[idx].description;
+
+            addButton.innerText = "Update Expense";
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+
+        }
+
+
+        if (e.target.classList.contains("delete-btn")) {
+
+            let idx = Number(e.target.dataset.index);
+
+            let confirmDelete = confirm("Are you sure you want to delete this expense?");
+
+            if (confirmDelete) {
+
+                expenses.splice(idx, 1);
+
+                if (editval === idx) {
+
+                    editval = null;
+
+                    addButton.innerText = "Add Expense";
+
+                    amountInput.value = "";
+                    categoryInput.value = "";
+                    dateInput.value = "";
+                    descriptionInput.value = "";
+
+                } else if (editval !== null && editval > idx) {
+
+                    editval--;
+
+                }
+
+                saveData();
+
+                updateAllSummaries();
+
+            }
+
+        }
+
+    });
+
+
+    function handleDateFilter() {
+
+        let startDate = startDateInput.value;
+
+        let endDate = endDateInput.value;
+
+        if (startDate && endDate && startDate > endDate) {
+
+            alert("End date cannot be earlier than start date");
+
+            endDateInput.value = "";
+
+        }
+
+        updateAllSummaries();
+
+    }
+
+    startDateInput.addEventListener("change", handleDateFilter);
+
+    endDateInput.addEventListener("change", handleDateFilter);
+    updateAllSummaries();
+</script>
+
+</html>
